@@ -107,11 +107,18 @@
   .pitem:first-of-type{border-top:0}
   .pitem input{width:22px;height:22px;accent-color:var(--ochre);flex:none}
   .pitem.on span{text-decoration:line-through;color:var(--muted)}
+  .addbox{margin-top:28px;border-style:dashed}
+  .addbox h3{margin:0 0 4px;font-size:18px}
+  .addbox .actions{margin:10px 0}
+  .selfbring{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--sand);cursor:pointer}
+  .selfbring input{width:20px;height:20px;accent-color:var(--ochre)}
+  .go.wide{width:100%}
+  .delitem{all:unset;cursor:pointer;color:var(--muted);font-size:13px;padding:6px 4px;text-decoration:underline}
   .finish{text-align:center;margin:30px 0 8px}
   .go.big{width:100%;font-size:19px;padding:16px}
-  .done{position:fixed;inset:0;z-index:10;overflow-y:auto;opacity:0;pointer-events:none;transition:opacity .3s;
+  .donescreen{position:fixed;inset:0;z-index:10;overflow-y:auto;opacity:0;pointer-events:none;transition:opacity .3s;
     background:radial-gradient(900px 400px at 80% -10%, rgba(224,154,79,.3), transparent 60%), var(--bg)}
-  .done.show{opacity:1;pointer-events:auto}
+  .donescreen.show{opacity:1;pointer-events:auto}
   .dwrap{max-width:520px;margin:0 auto;padding:28px 18px 40px;text-align:center}
   .bigcheck{width:72px;height:72px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:38px;font-weight:900;
     color:#1b1410;background:linear-gradient(135deg,var(--ok),#c9e3a8);animation:pop .5s ease}
@@ -156,11 +163,27 @@
   </div>
 
   <div id="list"></div>
+
+  <div class="panel addbox">
+    <h3>➕ חסר משהו ברשימה?</h3>
+    <p class="psub">הוסיפו פריט שלדעתכם צריך, והוא יופיע לכולם</p>
+    <input type="text" id="newName" maxlength="40" placeholder="למשל: גזייה נוספת">
+    <div class="actions">
+      <div class="stepper"><button id="nqMinus">−</button><span id="nq">1</span><button id="nqPlus">+</button></div>
+      <label class="selfbring"><input type="checkbox" id="newSelf" checked> אני מביא/ה את זה</label>
+    </div>
+    <button class="go wide" id="addBtn">הוספה לרשימה</button>
+  </div>
+
+  <div class="finish">
+    <p class="psub">בחרתם מה אתם מביאים? לחצו כאן לסיום</p>
+    <button class="go big" id="finishBtn">סיימתי ✓</button>
+  </div>
   <footer>אפשר להסיר הרשמה שלך בלחיצה על ✕</footer>
 </div>
 <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">מתחבר…</span></div>
 <div class="toast" id="toast"></div>
-<div class="done" id="done"><div class="dwrap" id="doneBody"></div></div>
+<div class="donescreen" id="done"><div class="dwrap" id="doneBody"></div></div>
 
 <script type="module">
 /* ====== הגדרות Firebase: להדביק כאן את ה־config מהקונסול ====== */
@@ -179,27 +202,34 @@ const ITEMS = [
   {id:"big-pot",     cat:"בישול",          emoji:"🍲", name:"סיר גדול לנזיד",            fixed:[ORG]},
   {id:"veg-pot",     cat:"בישול",          emoji:"🥘", name:"סיר בינוני לקדרה הצמחונית", fixed:[ORG]},
   {id:"sangria-pot", cat:"בישול",          emoji:"🍷", name:"סיר בינוני לסנגריה",         need:1},
+  {id:"coffee-kit",  cat:"בישול",          emoji:"🫖", name:"פק\"ל קפה (גזייה + פינג'אן)", need:2},
   {id:"finjan",      cat:"בישול",          emoji:"☕", name:"פינג'אן / קומקום",           fixed:[ORG]},
-  {id:"ladles",      cat:"בישול",          emoji:"🥢", name:"מצקות וכפות עץ",            fixed:[ORG]},
+  {id:"ladles",      cat:"בישול",          emoji:"🥢", name:"מצקות וכפות עץ",            need:3, pre:1},
   {id:"spoons",      cat:"בישול",          emoji:"🥄", name:"כפות הגשה",                 need:4},
   {id:"knives",      cat:"בישול",          emoji:"🔪", name:"סכינים חדות",               need:2, pre:1},
   {id:"board",       cat:"בישול",          emoji:"🪵", name:"קרש חיתוך",                 fixed:[ORG]},
   {id:"bowls",       cat:"בישול",          emoji:"🥣", name:"קערות הגשה",                need:5, pre:3},
   {id:"peeler",      cat:"בישול",          emoji:"🥕", name:"קולפן ופותחן",              fixed:[ORG]},
   {id:"shovel",      cat:"אש ובור",        emoji:"⛏️", name:"את חפירה / טורייה",         fixed:[ORG]},
-  {id:"tongs",       cat:"אש ובור",        emoji:"🔥", name:"מלקחיים וכפפות עבודה",      fixed:[ORG]},
+  {id:"tongs",       cat:"אש ובור",        emoji:"🔥", name:"מלקחיים ארוכים",            fixed:[ORG]},
+  {id:"gloves",      cat:"אש ובור",        emoji:"🧤", name:"כפפות עבודה עבות (זוגות)",  need:2},
   {id:"blower",      cat:"אש ובור",        emoji:"💨", name:"בלואר לגחלים",              fixed:[ORG]},
-  {id:"skewers",     cat:"אש ובור",        emoji:"🍡", name:"שיפודים למרשמלו",           fixed:[ORG]},
   {id:"coolers",     cat:"קירור ומים",     emoji:"🧊", name:"צידניות וקרחונים",          fixed:[ORG]},
   {id:"table",       cat:"ישיבה ותאורה",   emoji:"🍽️", name:"שולחן מתקפל",               need:2, pre:1},
   {id:"chairs",      cat:"ישיבה ותאורה",   emoji:"🪑", name:"כיסאות מתקפלים",            need:16},
   {id:"lights",      cat:"ישיבה ותאורה",   emoji:"💡", name:"פנס תאורה / גרלנדה",        need:2, pre:1},
   {id:"speaker",     cat:"ישיבה ותאורה",   emoji:"🔊", name:"רמקול JBL",                 need:1},
-  {id:"firstaid",    cat:"כללי",           emoji:"🩹", name:"ערכת עזרה ראשונה",          fixed:[ORG]},
-  {id:"soap",        cat:"כללי",           emoji:"🧽", name:"סבון כלים, ספוג ונייר טואלט", fixed:[ORG]},
-  {id:"powerbank",   cat:"כללי",           emoji:"🔋", name:"מטענים ניידים",              fixed:[ORG]},
+  {id:"firstaid",    cat:"כללי",           emoji:"🩹", name:"ערכת עזרה ראשונה",          need:1},
+  {id:"soap",        cat:"כללי",           emoji:"🧽", name:"סבון כלים וספוג",           need:1},
+  {id:"tp",          cat:"כללי",           emoji:"🧻", name:"נייר טואלט (גלילים)",       need:8},
+  {id:"powerbank",   cat:"כללי",           emoji:"🔋", name:"מטענים ניידים",              need:2},
 ];
 const OPEN = ITEMS.filter(it => !it.fixed);
+let custom = {};   // {cid: {name, need, by, ts}}
+const customItems = () => Object.entries(custom).sort((a,b) => (a[1].ts||0)-(b[1].ts||0))
+  .map(([cid, c]) => ({id:"c-"+cid, cid, cat:"החבר'ה הוסיפו", emoji:"✨", name:String(c.name||"פריט"),
+    need: Math.max(1, Math.min(30, Number(c.need)||1)), by:String(c.by||"")}));
+const allOpen = () => OPEN.concat(customItems());
 
 const PERSONAL = [
   "שק שינה חורפי (בלילה קרוב לאפס מעלות)", "מזרן שטח", "כרית",
@@ -239,7 +269,7 @@ function sparks(el){
 
 function totals(itemId){
   const sign = state[itemId] || {};
-  const pre = (ITEMS.find(i => i.id === itemId) || {}).pre || 0;
+  const pre = (OPEN.find(i => i.id === itemId) || {}).pre || 0;
   return pre + Object.values(sign).reduce((a,s) => a + (Number(s.qty)||0), 0);
 }
 
@@ -255,7 +285,7 @@ function openCard(it){
   const card = el("div", "panel item" + (done ? " done" : ""));
   const row = el("div","row");
   const ti = el("div","title");
-  ti.append(el("h3",null,it.name), el("small",null, done ? "מכוסה! 🙌" : `פתוח להרשמה · חסרים עוד ${left}`));
+  ti.append(el("h3",null,it.name), el("small",null, (it.by ? `הוסיף/ה: ${it.by} · ` : "") + (done ? "מכוסה! 🙌" : `פתוח להרשמה · חסרים עוד ${left}`)));
   row.append(el("div","emoji",it.emoji), ti, el("div","count"+(done?" ok":""), `${have}/${it.need}`));
 
   const bar = el("div","bar"); const fill = el("i"); bar.append(fill);
@@ -296,6 +326,11 @@ function openCard(it){
     }catch(e){ toast("משהו השתבש, נסו שוב"); go.disabled = false; }
   };
   actions.append(go);
+  if(it.cid && mine.has(it.cid)){
+    const del = el("button","delitem","מחיקת הפריט");
+    del.onclick = async () => { await backend.removeCustom(it.cid); mine.delete(it.cid); saveMine(); render(); toast("הפריט נמחק"); };
+    actions.append(del);
+  }
   card.append(row, bar, chips, actions);
   if(done && render._ready && !prevDone.has(it.id)) setTimeout(() => sparks(card), 50);
   return card;
@@ -326,23 +361,24 @@ function render(){
     }
   }
 
-  // כפתור סיום
-  const fin = el("div","finish");
-  const fb = el("button","go big","סיימתי ✓");
-  fb.onclick = showDone;
-  fin.append(el("p","psub","בחרתם מה אתם מביאים? לחצו כאן לסיום"), fb);
-  list.append(fin);
+  // פריטים שהחבר'ה הוסיפו
+  const cust = customItems();
+  if(cust.length){
+    list.append(el("h2","cat","✨ החבר'ה הוסיפו"));
+    cust.forEach(it => list.append(openCard(it)));
+  }
 
   // סיכום למעלה: רק הפריטים הפתוחים
   let covered = 0, needSum = 0, doneCount = 0;
-  for(const it of OPEN){ const h = totals(it.id); covered += Math.min(h, it.need); needSum += it.need; if(h >= it.need) doneCount++; }
-  prevDone = new Set(OPEN.filter(it => totals(it.id) >= it.need).map(it => it.id));
+  const OPN = allOpen();
+  for(const it of OPN){ const h = totals(it.id); covered += Math.min(h, it.need); needSum += it.need; if(h >= it.need) doneCount++; }
+  prevDone = new Set(OPN.filter(it => totals(it.id) >= it.need).map(it => it.id));
   render._ready = true;
   const pct = Math.round(covered/needSum*100);
   $("#ring").style.setProperty("--p", pct);
   $("#ringTxt").textContent = pct + "%";
-  $("#totalTitle").textContent = doneCount === OPEN.length ? "הכל מכוסה! יאללה למדבר 🏜️"
-    : `${doneCount} מתוך ${OPEN.length} פריטים פתוחים מכוסים`;
+  $("#totalTitle").textContent = doneCount === OPN.length ? "הכל מכוסה! יאללה למדבר 🏜️"
+    : `${doneCount} מתוך ${OPN.length} פריטים פתוחים מכוסים`;
   const people = new Set(Object.values(state).flatMap(o => Object.values(o||{}).map(s => s.name)));
   $("#totalSub").textContent = people.size ? `${people.size} אנשים כבר נרשמו` : "תהיו הראשונים להירשם";
 }
@@ -355,7 +391,7 @@ function showDone(){
   body.append(el("p","dsub","מה שבחרת כבר מופיע אצל כל החבר'ה. אפשר לסגור את הדף."));
 
   const mineList = [];
-  for(const it of OPEN){
+  for(const it of allOpen()){
     for(const [sid, sg] of Object.entries(state[it.id] || {})){
       if(mine.has(sid)) mineList.push(`${it.emoji} ${it.name}` + ((Number(sg.qty)||1) > 1 ? ` ×${Number(sg.qty)}` : ""));
     }
@@ -385,25 +421,54 @@ async function startFirebase(){
   const { getDatabase, ref, onValue, push, remove } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
-  onValue(ref(db, "camp-gvanim/items"), snap => { state = snap.val() || {}; render(); });
+  onValue(ref(db, "camp-gvanim"), snap => { const v = snap.val() || {}; state = v.items || {}; custom = v.custom || {}; render(); });
   onValue(ref(db, ".info/connected"), snap => snap.val() ? setStatus("on","מחובר · מתעדכן בזמן אמת") : setStatus("","מתחבר…"));
   backend = {
     add: async (itemId, data) => (await push(ref(db, `camp-gvanim/items/${itemId}`), data)).key,
     remove: (itemId, sid) => remove(ref(db, `camp-gvanim/items/${itemId}/${sid}`)),
+    addCustom: async (data) => (await push(ref(db, "camp-gvanim/custom"), data)).key,
+    removeCustom: async (cid) => { await remove(ref(db, `camp-gvanim/items/c-${cid}`)); await remove(ref(db, `camp-gvanim/custom/${cid}`)); },
   };
 }
 
 function startDemo(){
   setStatus("demo", "מצב הדגמה · שומר רק במכשיר הזה");
-  try{ state = JSON.parse(localStorage.getItem("camp-gvanim-demo") || "{}"); }catch(e){ state = {}; }
-  const persist = () => { try{localStorage.setItem("camp-gvanim-demo", JSON.stringify(state))}catch(e){}; render(); };
+  try{ const v = JSON.parse(localStorage.getItem("camp-gvanim-demo2") || "{}"); state = v.items || {}; custom = v.custom || {}; }catch(e){ state = {}; }
+  const persist = () => { try{localStorage.setItem("camp-gvanim-demo2", JSON.stringify({items:state, custom}))}catch(e){}; render(); };
+  const nid = () => "d" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
   backend = {
     add: async (itemId, data) => { const id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
       (state[itemId] ||= {})[id] = data; persist(); return id; },
     remove: async (itemId, sid) => { if(state[itemId]) delete state[itemId][sid]; persist(); },
+    addCustom: async (data) => { const id = nid(); custom[id] = data; persist(); return id; },
+    removeCustom: async (cid) => { delete custom[cid]; delete state["c-"+cid]; persist(); },
   };
   render();
 }
+
+let nq = 1;
+$("#nqMinus").onclick = () => { nq = Math.max(1, nq-1); $("#nq").textContent = nq; };
+$("#nqPlus").onclick  = () => { nq = Math.min(30, nq+1); $("#nq").textContent = nq; };
+$("#finishBtn").onclick = () => showDone();
+$("#addBtn").onclick = async () => {
+  const who = nameInput.value.trim();
+  const what = $("#newName").value.trim();
+  if(!who){ nameInput.focus(); nameInput.scrollIntoView({behavior:"smooth",block:"center"}); toast("קודם לכתוב שם 🙂"); return; }
+  if(!what){ $("#newName").focus(); toast("מה להוסיף?"); return; }
+  const btn = $("#addBtn"); btn.disabled = true;
+  try{
+    const cid = await backend.addCustom({name: what, need: nq, by: who, ts: Date.now()});
+    mine.add(cid);
+    if($("#newSelf").checked){
+      const sid = await backend.add("c-"+cid, {name: who, qty: nq, ts: Date.now()});
+      mine.add(sid);
+    }
+    saveMine(); render();
+    $("#newName").value = ""; $("#newSelf").checked = true; nq = 1; $("#nq").textContent = 1;
+    toast(`נוסף: ${what} ✨`);
+  }catch(e){ toast("משהו השתבש, נסו שוב"); }
+  btn.disabled = false;
+};
 
 render();
 if(firebaseConfig.databaseURL){ startFirebase().catch(() => { toast("אין חיבור לשרת"); startDemo(); }); }
