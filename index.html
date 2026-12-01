@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>קמפינג נחל גוונים – מי מביא מה?</title>
+<meta name="theme-color" content="#1b1410">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1b1410; --bg2:#2a1d15; --card:#2f2119; --card2:#3a2a1f;
+    --sand:#f2d7a7; --ochre:#e09a4f; --rust:#c4572f; --rose:#d98b7a;
+    --text:#fbefe0; --muted:#c3a88d; --ok:#8fbf6a; --line:rgba(242,215,167,.14);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    font-family:"Rubik",system-ui,sans-serif;color:var(--text);
+    background:
+      radial-gradient(1200px 500px at 80% -10%, rgba(224,154,79,.25), transparent 60%),
+      radial-gradient(900px 400px at 0% 0%, rgba(196,87,47,.22), transparent 60%),
+      var(--bg);
+    min-height:100vh;
+  }
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 12%, #fff8, transparent),
+      radial-gradient(1px 1px at 70% 8%, #fff9, transparent),
+      radial-gradient(1.2px 1.2px at 45% 20%, #fff7, transparent),
+      radial-gradient(1px 1px at 88% 25%, #fff8, transparent),
+      radial-gradient(1.3px 1.3px at 10% 30%, #fff6, transparent),
+      radial-gradient(1px 1px at 60% 33%, #fff5, transparent);
+  }
+  .wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:20px 16px 120px}
+  header{padding:18px 4px 6px}
+  .kicker{color:var(--ochre);font-weight:700;letter-spacing:.04em;font-size:14px}
+  h1{font-size:34px;line-height:1.1;margin:6px 0 8px;font-weight:900}
+  h1 span{color:var(--sand)}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+  .ridge{display:block;width:100%;height:60px;margin:14px 0 4px}
+  .panel{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+    border-radius:18px;padding:16px;margin:14px 0}
+  .total{display:flex;align-items:center;gap:14px}
+  .ring{--p:0;width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;
+    background:conic-gradient(var(--ochre) calc(var(--p)*1%), rgba(255,255,255,.08) 0);}
+  .ring b{width:50px;height:50px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:15px}
+  .total h2{margin:0;font-size:18px}
+  .total p{margin:2px 0 0;color:var(--muted);font-size:14px}
+  label.name{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+  .namebox{display:flex;gap:8px}
+  input[type=text]{flex:1;font:inherit;font-size:17px;color:var(--text);background:#1f1611;
+    border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+  input[type=text]:focus{border-color:var(--ochre)}
+  .item{position:relative;overflow:hidden}
+  .item.done{border-color:rgba(143,191,106,.45)}
+  .row{display:flex;align-items:center;gap:12px}
+  .emoji{font-size:30px;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;
+    background:rgba(255,255,255,.06);flex:none}
+  .title{flex:1;min-width:0}
+  .title h3{margin:0;font-size:18px}
+  .title small{color:var(--muted);font-size:13px}
+  .count{font-weight:700;font-size:15px;white-space:nowrap}
+  .count.ok{color:var(--ok)}
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin:12px 0 10px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--rust),var(--ochre));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  .item.done .bar i{background:linear-gradient(90deg,#6f9e4f,var(--ok))}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:4px}
+  .chip{display:inline-flex;align-items:center;gap:6px;background:rgba(242,215,167,.1);
+    border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:14px;animation:pop .35s ease}
+  .chip.mine{background:rgba(224,154,79,.22);border-color:rgba(224,154,79,.5)}
+  .chip button{all:unset;cursor:pointer;opacity:.8;font-size:13px;padding:0 2px}
+  .chip .q{color:var(--sand);font-weight:700}
+  .actions{display:flex;gap:8px;align-items:center;margin-top:12px}
+  .stepper{display:flex;align-items:center;background:#1f1611;border:1px solid var(--line);border-radius:12px}
+  .stepper button{all:unset;cursor:pointer;width:38px;height:40px;display:grid;place-items:center;font-size:20px;color:var(--sand)}
+  .stepper span{min-width:22px;text-align:center;font-weight:700}
+  .go{flex:1;font:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;padding:11px 14px;cursor:pointer;
+    color:#2a1407;background:linear-gradient(90deg,var(--ochre),var(--sand));transition:transform .1s}
+  .go:active{transform:scale(.97)}
+  .go:disabled{opacity:.45;cursor:default}
+  .status{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:5;
+    background:rgba(31,22,17,.92);border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:13px;
+    color:var(--muted);display:flex;align-items:center;gap:8px;backdrop-filter:blur(6px)}
+  .dot{width:8px;height:8px;border-radius:50%;background:#888}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 4px rgba(143,191,106,.2)}
+  .dot.demo{background:var(--ochre)}
+  .toast{position:fixed;top:16px;left:50%;transform:translate(-50%,-80px);z-index:6;transition:transform .35s;
+    background:var(--sand);color:#2a1407;font-weight:700;padding:10px 16px;border-radius:12px}
+  .toast.show{transform:translate(-50%,0)}
+  .spark{position:absolute;pointer-events:none;font-size:18px;animation:fly 1s ease-out forwards}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+  @keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+  h2.cat{font-size:20px;margin:26px 4px 2px;color:var(--sand)}
+  .fixedbox{padding:12px 16px}
+  .fhead{color:var(--ok);font-weight:700;font-size:14px;margin-bottom:6px}
+  .fixed{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .fixed:first-of-type{border-top:0}
+  .femoji{font-size:20px;width:28px;text-align:center}
+  .fname{flex:1;font-size:15px}
+  .fwho{display:flex;gap:4px;flex-wrap:wrap}
+  .fwho .chip{font-size:13px;padding:3px 9px;animation:none}
+  .psub{margin:0 0 8px;color:var(--muted);font-size:13px}
+  .pitem{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:16px;cursor:pointer}
+  .pitem:first-of-type{border-top:0}
+  .pitem input{width:22px;height:22px;accent-color:var(--ochre);flex:none}
+  .pitem.on span{text-decoration:line-through;color:var(--muted)}
+  footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <header>
+    <div class="kicker">מכתש רמון · חניון נחל גוונים</div>
+    <h1>מי מביא <span>מה?</span></h1>
+    <p class="sub">כל הציוד הקבוצתי במקום אחד: רואים מי מביא מה, ונרשמים לפריטים הפתוחים. מתעדכן אצל כולם בזמן אמת 🔥</p>
+    <svg class="ridge" viewBox="0 0 600 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 60 L0 38 L60 30 L110 40 L170 18 L230 34 L300 22 L360 36 L420 14 L490 32 L550 24 L600 34 L600 60 Z" fill="#c4572f" opacity=".55"/>
+      <path d="M0 60 L0 46 L80 40 L150 50 L220 38 L300 48 L380 40 L460 50 L540 42 L600 48 L600 60 Z" fill="#e09a4f" opacity=".5"/>
+    </svg>
+  </header>
+
+  <div class="panel total">
+    <div class="ring" id="ring"><b id="ringTxt">0%</b></div>
+    <div>
+      <h2 id="totalTitle">עוד לא התחלנו</h2>
+      <p id="totalSub">טוען…</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <label class="name" for="name">השם שלך</label>
+    <div class="namebox"><input type="text" id="name" maxlength="24" placeholder="למשל: ברק" autocomplete="given-name"></div>
+  </div>
+
+  <div id="list"></div>
+  <footer>נבנה בשביל הקמפינג. אפשר להסיר הרשמה שלך בלחיצה על ✕</footer>
+</div>
+<div class="status"><span class="dot" id="dot"></span><span id="statusTxt">מתחבר…</span></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* ====== הגדרות Firebase: להדביק כאן את ה־config מהקונסול ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyD6w9j7HnZ3AvupeXIpyJwJkOSBCAHH7do",
+  authDomain: "camping30-grosmanzaken.firebaseapp.com",
+  databaseURL: "https://camping30-grosmanzaken-default-rtdb.firebaseio.com",
+  projectId: "camping30-grosmanzaken",
+  appId: "1:387188426595:web:81ff9442ec03b34db53556"
+};
+/* ================================================================== */
+
+const ORG = "איתי וברק";
+const ITEMS = [
+  // cat: קטגוריה · fixed: מי כבר מביא (לא פתוח להרשמה) · need: כמה צריך (לפריטים פתוחים)
+  {id:"big-pot",     cat:"בישול",          emoji:"🍲", name:"סיר גדול לנזיד",            fixed:[ORG]},
+  {id:"veg-pot",     cat:"בישול",          emoji:"🥘", name:"סיר בינוני לקדרה הצמחונית", fixed:[ORG]},
+  {id:"sangria-pot", cat:"בישול",          emoji:"🍷", name:"סיר בינוני לסנגריה",         need:1},
+  {id:"finjan",      cat:"בישול",          emoji:"☕", name:"פינג'אן / קומקום",           fixed:[ORG]},
+  {id:"ladles",      cat:"בישול",          emoji:"🥢", name:"מצקות וכפות עץ",            fixed:[ORG]},
+  {id:"spoons",      cat:"בישול",          emoji:"🥄", name:"כפות הגשה",                 need:4},
+  {id:"knives",      cat:"בישול",          emoji:"🔪", name:"סכינים חדות",               need:2, pre:1},
+  {id:"board",       cat:"בישול",          emoji:"🪵", name:"קרש חיתוך",                 fixed:[ORG]},
+  {id:"bowls",       cat:"בישול",          emoji:"🥣", name:"קערות הגשה",                need:5, pre:3},
+  {id:"peeler",      cat:"בישול",          emoji:"🥕", name:"קולפן ופותחן",              fixed:[ORG]},
+  {id:"shovel",      cat:"אש ובור",        emoji:"⛏️", name:"את חפירה / טורייה",         fixed:[ORG]},
+  {id:"tongs",       cat:"אש ובור",        emoji:"🔥", name:"מלקחיים וכפפות עבודה",      fixed:[ORG]},
+  {id:"blower",      cat:"אש ובור",        emoji:"💨", name:"בלואר לגחלים",              fixed:[ORG]},
+  {id:"skewers",     cat:"אש ובור",        emoji:"🍡", name:"שיפודים למרשמלו",           fixed:[ORG]},
+  {id:"coolers",     cat:"קירור ומים",     emoji:"🧊", name:"צידניות וקרחונים",          fixed:[ORG]},
+  {id:"table",       cat:"ישיבה ותאורה",   emoji:"🍽️", name:"שולחן מתקפל",               need:2, pre:1},
+  {id:"chairs",      cat:"ישיבה ותאורה",   emoji:"🪑", name:"כיסאות מתקפלים",            need:16},
+  {id:"lights",      cat:"ישיבה ותאורה",   emoji:"💡", name:"פנס תאורה / גרלנדה",        need:2, pre:1},
+  {id:"speaker",     cat:"ישיבה ותאורה",   emoji:"🔊", name:"רמקול JBL",                 need:1},
+  {id:"firstaid",    cat:"כללי",           emoji:"🩹", name:"ערכת עזרה ראשונה",          fixed:[ORG]},
+  {id:"soap",        cat:"כללי",           emoji:"🧽", name:"סבון כלים, ספוג ונייר טואלט", fixed:[ORG]},
+  {id:"powerbank",   cat:"כללי",           emoji:"🔋", name:"מטענים ניידים",              fixed:[ORG]},
+];
+const OPEN = ITEMS.filter(it => !it.fixed);
+
+const PERSONAL = [
+  "שק שינה חורפי (בלילה יורד קרוב ל־0°)", "מזרן שטח", "כרית",
+  "אוהל, או מקום באוהל של מישהו", "ביגוד חם: פליז, מעיל, כובע וכפפות",
+  "פנס ראש", "כוס אישית לשתייה חמה", "בקבוק מים", "נעליים סגורות",
+  "כלי רחצה ומגבת קטנה", "תרופות אישיות", "מטען לטלפון",
+];
+
+const $ = s => document.querySelector(s);
+const nameInput = $("#name");
+const MY_KEY = "camp-gvanim-mine";
+let mine = new Set(JSON.parse(localStorage.getItem(MY_KEY) || "[]"));
+const saveMine = () => { try{localStorage.setItem(MY_KEY, JSON.stringify([...mine]))}catch(e){} };
+try{ nameInput.value = localStorage.getItem("camp-gvanim-name") || ""; }catch(e){}
+nameInput.addEventListener("input", () => { try{localStorage.setItem("camp-gvanim-name", nameInput.value.trim())}catch(e){} });
+
+let state = {};          // {itemId: {signupId: {name, qty, ts}}}
+const pending = {};      // chosen quantity per item
+let backend;             // {add(itemId, data) -> id, remove(itemId, id)}
+let prevDone = new Set();
+
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function sparks(el){
+  const r = el.getBoundingClientRect();
+  for(let i=0;i<14;i++){
+    const s = document.createElement("span"); s.className="spark";
+    s.textContent = ["✨","🔥","⭐","🌵"][i%4];
+    s.style.left = (r.width/2) + "px"; s.style.top = "30px";
+    s.style.setProperty("--dx", (Math.random()*260-130)+"px");
+    s.style.setProperty("--dy", (Math.random()*-140-20)+"px");
+    el.appendChild(s); setTimeout(() => s.remove(), 1000);
+  }
+}
+
+function totals(itemId){
+  const sign = state[itemId] || {};
+  const pre = (ITEMS.find(i => i.id === itemId) || {}).pre || 0;
+  return pre + Object.values(sign).reduce((a,s) => a + (Number(s.qty)||0), 0);
+}
+
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+
+function openCard(it){
+  const have = totals(it.id);
+  const left = Math.max(0, it.need - have);
+  const done = have >= it.need;
+  if(pending[it.id] == null) pending[it.id] = 1;
+  pending[it.id] = Math.max(1, Math.min(pending[it.id], Math.max(1, left)));
+
+  const card = el("div", "panel item" + (done ? " done" : ""));
+  const row = el("div","row");
+  const ti = el("div","title");
+  ti.append(el("h3",null,it.name), el("small",null, done ? "מכוסה! 🙌" : `פתוח להרשמה · חסרים עוד ${left}`));
+  row.append(el("div","emoji",it.emoji), ti, el("div","count"+(done?" ok":""), `${have}/${it.need}`));
+
+  const bar = el("div","bar"); const fill = el("i"); bar.append(fill);
+  requestAnimationFrame(() => fill.style.width = Math.min(100, have/it.need*100) + "%");
+
+  const chips = el("div","chips");
+  if(it.pre){ const c = el("span","chip"); c.append(el("span",null,ORG)); if(it.pre>1) c.append(el("span","q","×"+it.pre)); chips.append(c); }
+  Object.entries(state[it.id] || {}).sort((a,b) => (a[1].ts||0)-(b[1].ts||0)).forEach(([sid, s]) => {
+    const c = el("span","chip" + (mine.has(sid) ? " mine" : ""));
+    c.append(el("span",null,String(s.name || "מישהו")));
+    if((Number(s.qty)||1) > 1) c.append(el("span","q","×"+Number(s.qty)));
+    if(mine.has(sid)){
+      const x = el("button",null,"✕"); x.title = "הסר";
+      x.onclick = async () => { await backend.remove(it.id, sid); mine.delete(sid); saveMine(); render(); toast("הוסר"); };
+      c.append(x);
+    }
+    chips.append(c);
+  });
+
+  const actions = el("div","actions");
+  if(it.need > 1 && !done){
+    const st = el("div","stepper");
+    const minus = el("button",null,"−"), val = el("span",null,pending[it.id]), plus = el("button",null,"+");
+    minus.onclick = () => { pending[it.id] = Math.max(1, pending[it.id]-1); val.textContent = pending[it.id]; };
+    plus.onclick  = () => { pending[it.id] = Math.min(Math.max(1,left), pending[it.id]+1); val.textContent = pending[it.id]; };
+    st.append(minus, val, plus); actions.append(st);
+  }
+  const go = el("button","go", done ? "יש מספיק ✓" : "אני מביא/ה");
+  go.disabled = done;
+  go.onclick = async () => {
+    const name = nameInput.value.trim();
+    if(!name){ nameInput.focus(); nameInput.scrollIntoView({behavior:"smooth",block:"center"}); toast("קודם לכתוב שם 🙂"); return; }
+    go.disabled = true;
+    try{
+      const id = await backend.add(it.id, {name, qty: it.need > 1 ? pending[it.id] : 1, ts: Date.now()});
+      mine.add(id); saveMine(); pending[it.id] = 1; render();
+      toast(`תודה ${name}! ${it.emoji}`);
+    }catch(e){ toast("משהו השתבש, נסו שוב"); go.disabled = false; }
+  };
+  actions.append(go);
+  card.append(row, bar, chips, actions);
+  if(done && render._ready && !prevDone.has(it.id)) setTimeout(() => sparks(card), 50);
+  return card;
+}
+
+function fixedRow(it){
+  const r = el("div","fixed");
+  r.append(el("span","femoji",it.emoji), el("span","fname",it.name));
+  const who = el("span","fwho");
+  it.fixed.forEach(n => who.append(el("span","chip",n)));
+  r.append(who);
+  return r;
+}
+
+function render(){
+  const list = $("#list"); list.textContent = "";
+  const cats = [...new Set(ITEMS.map(it => it.cat))];
+  for(const cat of cats){
+    list.append(el("h2","cat",cat));
+    const items = ITEMS.filter(it => it.cat === cat);
+    items.filter(it => !it.fixed).forEach(it => list.append(openCard(it)));
+    const fixed = items.filter(it => it.fixed);
+    if(fixed.length){
+      const box = el("div","panel fixedbox");
+      box.append(el("div","fhead","כבר מכוסה ✓"));
+      fixed.forEach(it => box.append(fixedRow(it)));
+      list.append(box);
+    }
+  }
+
+  // ציוד אישי
+  list.append(el("h2","cat","🎒 ציוד אישי, כל אחד לעצמו"));
+  const pbox = el("div","panel");
+  pbox.append(el("p","psub","הסימונים נשמרים רק בטלפון שלך, בשביל האריזה"));
+  let ticked = {}; try{ ticked = JSON.parse(localStorage.getItem("camp-gvanim-personal") || "{}"); }catch(e){}
+  PERSONAL.forEach((p,i) => {
+    const lab = el("label","pitem" + (ticked[i] ? " on" : ""));
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!ticked[i];
+    cb.onchange = () => { ticked[i] = cb.checked; lab.classList.toggle("on", cb.checked);
+      try{ localStorage.setItem("camp-gvanim-personal", JSON.stringify(ticked)); }catch(e){} };
+    lab.append(cb, el("span",null,p));
+    pbox.append(lab);
+  });
+  list.append(pbox);
+
+  // סיכום למעלה: רק הפריטים הפתוחים
+  let covered = 0, needSum = 0, doneCount = 0;
+  for(const it of OPEN){ const h = totals(it.id); covered += Math.min(h, it.need); needSum += it.need; if(h >= it.need) doneCount++; }
+  prevDone = new Set(OPEN.filter(it => totals(it.id) >= it.need).map(it => it.id));
+  render._ready = true;
+  const pct = Math.round(covered/needSum*100);
+  $("#ring").style.setProperty("--p", pct);
+  $("#ringTxt").textContent = pct + "%";
+  $("#totalTitle").textContent = doneCount === OPEN.length ? "הכל מכוסה! יאללה למדבר 🏜️"
+    : `${doneCount} מתוך ${OPEN.length} פריטים פתוחים מכוסים`;
+  const people = new Set(Object.values(state).flatMap(o => Object.values(o||{}).map(s => s.name)));
+  $("#totalSub").textContent = people.size ? `${people.size} אנשים כבר נרשמו` : "תהיו הראשונים להירשם";
+}
+
+function setStatus(kind, txt){ $("#dot").className = "dot " + kind; $("#statusTxt").textContent = txt; }
+
+async function startFirebase(){
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  const { getDatabase, ref, onValue, push, remove } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  onValue(ref(db, "camp-gvanim/items"), snap => { state = snap.val() || {}; render(); });
+  onValue(ref(db, ".info/connected"), snap => snap.val() ? setStatus("on","מחובר · מתעדכן בזמן אמת") : setStatus("","מתחבר…"));
+  backend = {
+    add: async (itemId, data) => (await push(ref(db, `camp-gvanim/items/${itemId}`), data)).key,
+    remove: (itemId, sid) => remove(ref(db, `camp-gvanim/items/${itemId}/${sid}`)),
+  };
+}
+
+function startDemo(){
+  setStatus("demo", "מצב הדגמה · שומר רק במכשיר הזה");
+  try{ state = JSON.parse(localStorage.getItem("camp-gvanim-demo") || "{}"); }catch(e){ state = {}; }
+  const persist = () => { try{localStorage.setItem("camp-gvanim-demo", JSON.stringify(state))}catch(e){}; render(); };
+  backend = {
+    add: async (itemId, data) => { const id = "d" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+      (state[itemId] ||= {})[id] = data; persist(); return id; },
+    remove: async (itemId, sid) => { if(state[itemId]) delete state[itemId][sid]; persist(); },
+  };
+  render();
+}
+
+render();
+if(firebaseConfig.databaseURL){ startFirebase().catch(() => { toast("אין חיבור לשרת"); startDemo(); }); }
+else startDemo();
+</script>
+</body>
+</html>
