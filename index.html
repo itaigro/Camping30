@@ -107,6 +107,25 @@
   .pitem:first-of-type{border-top:0}
   .pitem input{width:22px;height:22px;accent-color:var(--ochre);flex:none}
   .pitem.on span{text-decoration:line-through;color:var(--muted)}
+  .finish{text-align:center;margin:30px 0 8px}
+  .go.big{width:100%;font-size:19px;padding:16px}
+  .done{position:fixed;inset:0;z-index:10;overflow-y:auto;opacity:0;pointer-events:none;transition:opacity .3s;
+    background:radial-gradient(900px 400px at 80% -10%, rgba(224,154,79,.3), transparent 60%), var(--bg)}
+  .done.show{opacity:1;pointer-events:auto}
+  .dwrap{max-width:520px;margin:0 auto;padding:28px 18px 40px;text-align:center}
+  .bigcheck{width:72px;height:72px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:38px;font-weight:900;
+    color:#1b1410;background:linear-gradient(135deg,var(--ok),#c9e3a8);animation:pop .5s ease}
+  .dtitle{margin:6px 0 4px;font-size:26px}
+  .dsub{color:var(--muted);margin:0 0 14px;font-size:15px}
+  .dcard{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;
+    padding:14px 16px;margin:12px 0;text-align:right}
+  .dcard h3{margin:0 0 8px;font-size:17px;color:var(--sand)}
+  .dcard ul{margin:0;padding:0 18px 0 0}
+  .dcard li{margin:5px 0;font-size:15px}
+  .shot{border:2px dashed rgba(224,154,79,.6)}
+  .shothint{background:var(--ochre);color:#2a1407;font-weight:700;font-size:14px;border-radius:10px;padding:8px 10px;margin-bottom:12px;text-align:center}
+  .plist li{font-size:15.5px;margin:6px 0}
+  .back{all:unset;cursor:pointer;color:var(--muted);font-size:15px;margin-top:16px;display:inline-block;padding:8px}
   footer{color:var(--muted);font-size:13px;text-align:center;margin-top:28px}
 </style>
 </head>
@@ -137,10 +156,11 @@
   </div>
 
   <div id="list"></div>
-  <footer>נבנה בשביל הקמפינג. אפשר להסיר הרשמה שלך בלחיצה על ✕</footer>
+  <footer>אפשר להסיר הרשמה שלך בלחיצה על ✕</footer>
 </div>
 <div class="status"><span class="dot" id="dot"></span><span id="statusTxt">מתחבר…</span></div>
 <div class="toast" id="toast"></div>
+<div class="done" id="done"><div class="dwrap" id="doneBody"></div></div>
 
 <script type="module">
 /* ====== הגדרות Firebase: להדביק כאן את ה־config מהקונסול ====== */
@@ -182,7 +202,7 @@ const ITEMS = [
 const OPEN = ITEMS.filter(it => !it.fixed);
 
 const PERSONAL = [
-  "שק שינה חורפי (בלילה יורד קרוב ל־0°)", "מזרן שטח", "כרית",
+  "שק שינה חורפי (בלילה קרוב לאפס מעלות)", "מזרן שטח", "כרית",
   "אוהל, או מקום באוהל של מישהו", "ביגוד חם: פליז, מעיל, כובע וכפפות",
   "פנס ראש", "כוס אישית לשתייה חמה", "בקבוק מים", "נעליים סגורות",
   "כלי רחצה ומגבת קטנה", "תרופות אישיות", "מטען לטלפון",
@@ -306,20 +326,12 @@ function render(){
     }
   }
 
-  // ציוד אישי
-  list.append(el("h2","cat","🎒 ציוד אישי, כל אחד לעצמו"));
-  const pbox = el("div","panel");
-  pbox.append(el("p","psub","הסימונים נשמרים רק בטלפון שלך, בשביל האריזה"));
-  let ticked = {}; try{ ticked = JSON.parse(localStorage.getItem("camp-gvanim-personal") || "{}"); }catch(e){}
-  PERSONAL.forEach((p,i) => {
-    const lab = el("label","pitem" + (ticked[i] ? " on" : ""));
-    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!ticked[i];
-    cb.onchange = () => { ticked[i] = cb.checked; lab.classList.toggle("on", cb.checked);
-      try{ localStorage.setItem("camp-gvanim-personal", JSON.stringify(ticked)); }catch(e){} };
-    lab.append(cb, el("span",null,p));
-    pbox.append(lab);
-  });
-  list.append(pbox);
+  // כפתור סיום
+  const fin = el("div","finish");
+  const fb = el("button","go big","סיימתי ✓");
+  fb.onclick = showDone;
+  fin.append(el("p","psub","בחרתם מה אתם מביאים? לחצו כאן לסיום"), fb);
+  list.append(fin);
 
   // סיכום למעלה: רק הפריטים הפתוחים
   let covered = 0, needSum = 0, doneCount = 0;
@@ -333,6 +345,37 @@ function render(){
     : `${doneCount} מתוך ${OPEN.length} פריטים פתוחים מכוסים`;
   const people = new Set(Object.values(state).flatMap(o => Object.values(o||{}).map(s => s.name)));
   $("#totalSub").textContent = people.size ? `${people.size} אנשים כבר נרשמו` : "תהיו הראשונים להירשם";
+}
+
+function showDone(){
+  const scr = $("#done"); const body = $("#doneBody"); body.textContent = "";
+  const name = nameInput.value.trim();
+  body.append(el("div","bigcheck","✓"));
+  body.append(el("h2","dtitle", name ? `תודה ${name}! הכל נשמר` : "הכל נשמר!"));
+  body.append(el("p","dsub","מה שבחרת כבר מופיע אצל כל החבר'ה. אפשר לסגור את הדף."));
+
+  const mineList = [];
+  for(const it of OPEN){
+    for(const [sid, sg] of Object.entries(state[it.id] || {})){
+      if(mine.has(sid)) mineList.push(`${it.emoji} ${it.name}` + ((Number(sg.qty)||1) > 1 ? ` ×${Number(sg.qty)}` : ""));
+    }
+  }
+  const mbox = el("div","dcard");
+  mbox.append(el("h3",null,"מה את/ה מביא/ה לקבוצה"));
+  if(mineList.length){ const ul = el("ul"); mineList.forEach(t => ul.append(el("li",null,t))); mbox.append(ul); }
+  else mbox.append(el("p","dsub","לא נרשמת לפריט קבוצתי, וזה בסדר גמור 🙂"));
+  body.append(mbox);
+
+  const shot = el("div","dcard shot");
+  shot.append(el("div","shothint","📸 צלמו מסך, זו רשימת הציוד האישי שלכם"));
+  shot.append(el("h3",null,"🎒 ציוד אישי · נחל גוונים"));
+  const ul = el("ul","plist"); PERSONAL.forEach(t => ul.append(el("li",null,t))); shot.append(ul);
+  body.append(shot);
+
+  const back = el("button","back","→ חזרה לרשימה");
+  back.onclick = () => { scr.classList.remove("show"); document.body.style.overflow = ""; };
+  body.append(back);
+  scr.classList.add("show"); scr.scrollTop = 0; document.body.style.overflow = "hidden";
 }
 
 function setStatus(kind, txt){ $("#dot").className = "dot " + kind; $("#statusTxt").textContent = txt; }
